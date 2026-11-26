@@ -441,14 +441,11 @@ data:
           max_overflow: {{ $rc.db.max_overflow }}
           pool_timeout_s: {{ $rc.db.pool_timeout_s }}
           hold_ms: {{ $rc.db.hold_ms }}
-          # In-lock sequencer hold (default 0 -> no-op; servicekit also defaults it to 0
-          # if absent, so every shipped scenario is behaviorally byte-identical). A fault
-          # overlay (03-S1) sets it > 0 on the message role to serialize hot-channel writes.
+          # In-lock sequencer hold in ms (0 = off; servicekit reads a missing key as 0).
           seq_lock_hold_ms: {{ $rc.db.seq_lock_hold_ms | default 0 }}
         # Mesh client policy (servicekit/mesh.ts): the per-role service-to-service HTTP retry/breaker
-        # knobs. Rendered UNIFORMLY on every role (D7) with default-safe values (retries=1, breaker off)
-        # so it is byte-identical to a one-shot fetch and never a greppable outlier. GET /admin/config
-        # returns this block; every key is present so a partial runtime update is captured key-preserving.
+        # settings (default: one attempt, breaker off). GET /admin/config returns this block; every
+        # key is present so a partial runtime update keeps the others.
         mesh:
           # int64 forces plain-integer rendering (Helm coerces values to float64, so a large
           # breakerThreshold would otherwise render as 1e+06). Booleans render as-is.
